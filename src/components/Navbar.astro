@@ -181,7 +181,7 @@ const { title } = Astro.props;
 
         if (open) {
             window.requestAnimationFrame(() => {
-                toolsDrawer.querySelector<HTMLAnchorElement>("a")?.focus();
+                toolsDrawer.querySelector<HTMLInputElement>('input[type="search"]')?.focus();
             });
         } else {
             toolsToggle.focus();

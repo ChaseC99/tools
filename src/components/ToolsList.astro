@@ -34,14 +34,54 @@ const tools = [
 ];
 ---
 
-<div class="tools-grid">
-    {tools.map((tool) => <ToolTile name={tool.name} id={tool.id} href={tool.href} icon={tool.icon} />)}
+<div class="tools-list">
+    <label>
+        <span class="ui-sr-only">Search tools</span>
+        <input class="ui-input" type="search" placeholder="Search tools…" autocomplete="off" />
+    </label>
+    <div class="tools-grid">
+        {tools.map((tool) => <ToolTile name={tool.name} id={tool.id} href={tool.href} icon={tool.icon} />)}
+    </div>
+    <p class="ui-muted" role="status" hidden>No tools found.</p>
 </div>
 
 <style>
+    .tools-list {
+        display: grid;
+        gap: var(--ui-space-3);
+    }
+
     .tools-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
         gap: var(--ui-space-3);
     }
 </style>
+
+<script>
+    document.querySelectorAll<HTMLElement>(".tools-list").forEach((list) => {
+        const search = list.querySelector<HTMLInputElement>('input[type="search"]');
+        const emptyState = list.querySelector<HTMLElement>('[role="status"]');
+        const tools = Array.from(list.querySelectorAll<HTMLAnchorElement>(".tool-card"), (card) => ({
+            card,
+            name: card.textContent?.trim().toLowerCase() ?? "",
+        }));
+
+        if (!search || !emptyState) return;
+
+        const filterTools = () => {
+            const query = search.value.trim().toLowerCase();
+            let matches = 0;
+
+            tools.forEach(({ card, name }) => {
+                card.hidden = !name.includes(query);
+                if (!card.hidden) matches += 1;
+            });
+
+            emptyState.hidden = matches > 0;
+        };
+
+        search.addEventListener("input", filterTools);
+        filterTools();
+    });
+</script>
